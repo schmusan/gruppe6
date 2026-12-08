@@ -1,0 +1,2 @@
+docs/results/*.csv text eol=lf
+docs/results/*.md text eol=lf
