@@ -52,7 +52,7 @@ Die Rohdaten sind öffentlich: NOAA Global Monitoring Laboratory, Meteorologie-M
 
 ## Einsatz von KI
 
-Für Inhalt und Gestaltung haben wir Claude Opus 5.5 (Anthropic) verwendet. In LN2 diente Claude zusätzlich als Programmier- und Analyse-Assistenz (dbt-Modelle und Tests, Statistikmodul, Dashboard, Docker, CI) sowie für Entwürfe der Dokumentation und Präsentation. ChatGPT (OpenAI) wurde ergänzend für die Prüfung von Literaturangaben und die Qualitätsdurchsicht eingesetzt. Die wissenschaftlichen Zahlen stammen aus den datenbasierten Berechnungen, einschliesslich der separaten Ausreisserprüfung; die technischen Messwerte aus dem lokalen Lauf. Die fachlichen Entscheide und die Prüfung der Ergebnisse liegen bei der Gruppe.
+Für Inhalt und Gestaltung haben wir Claude Opus 5.5 (Anthropic) verwendet. In LN2 diente Claude zusätzlich als Programmier- und Analyse-Assistenz (dbt-Modelle und Tests, Statistikmodul, Dashboard, Docker, CI) sowie für Entwürfe der Dokumentation und Präsentation. ChatGPT (OpenAI) wurde ergänzend für die Prüfung von Literaturangaben und die Qualitätsdurchsicht eingesetzt. Die fachlichen Entscheide und die Prüfung der Ergebnisse liegen bei der Gruppe.
 
 ## Schnellstart
 
