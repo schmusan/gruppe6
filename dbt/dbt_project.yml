@@ -4,6 +4,10 @@ name: polar
 version: "1.0.0"
 profile: polar
 
+# Keine anonyme Nutzungsstatistik an dbt Labs senden (Datenschutz, offline)
+flags:
+  send_anonymous_usage_stats: false
+
 model-paths: ["models"]
 seed-paths: ["seeds"]
 test-paths: ["tests"]
@@ -19,6 +23,12 @@ vars:
   # (Summit misst erst ab Mitte 2008, 2026 ist noch nicht abgeschlossen).
   reference_start_year: 2009
   reference_end_year: 2025
+  # LN2, Sensitivitätsanalyse (Feedback Frage 2): Schwellen für die
+  # Mindestabdeckung pro Monat. 0.8 bleibt die Referenz aus LN1.
+  coverage_thresholds: [0.6, 0.7, 0.8, 0.9, 0.95]
+  # Download-Datum der eingefrorenen NOAA-Daten (Manifest). Der Monat des
+  # Downloads ist noch nicht abgeschlossen und wird markiert.
+  download_date: "2026-10-23"
 
 models:
   polar:
@@ -32,3 +42,6 @@ models:
 seeds:
   polar:
     +schema: raw
+    # Seed immer neu anlegen: In LN2 kamen Spalten hinzu (Koordinaten, Höhe).
+    # Ohne full_refresh würde dbt in eine bestehende alte Tabelle einfügen.
+    +full_refresh: true

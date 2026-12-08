@@ -14,6 +14,23 @@ Gemessen mit `ingest/benchmark_storage.py`. Die Abfrage berechnet das Jahresmitt
 
 Die Werte stammen aus dem Lauf vom 23.10.2026 im Cloud-Arbeitsbereich und schwanken je nach Rechner. Das Verhältnis bleibt aber ähnlich.
 
+## Pipeline-Lauf und Speicherbedarf (gemessen am 8.12.2026)
+
+Gemessen auf einem lokalen Windows-Rechner mit dem eingefrorenen Datenstand vom 23.10.2026, ohne NOAA-Download (`./run_pipeline.sh --skip-ingest`).
+
+| Messgrösse | Wert |
+| --- | --- |
+| Vollständiger Pipeline-Lauf (dbt build, Tests, Auswertung) | 159.697 s (2 min 39.7 s) |
+| davon Python-Tests (`pytest`) | 138.36 s; 221 bestanden, 28 Warnungen |
+| Rohdaten | rund 73 MiB |
+| Parquet | rund 6.4 MiB |
+| Speicherreduktion | rund 91.2 % (Verhältnis rund 11.4:1) |
+| Docker-Image | nicht gemessen (Docker auf dem Messrechner nicht verfügbar) |
+
+Die Tabelle weiter oben nennt die Summe der Dateigrössen in MB (75.3 MB = 71.8 MiB, 6.7 MB = 6.4 MiB). Das Verhältnis liegt in beiden Messungen bei rund 11:1.
+
+**Was die Messung zeigt und was nicht.** Sie belegt die Effizienz bei der heutigen Datenmenge (1.08 Mio. Stundenzeilen in 124 Dateien). Sie belegt keine Skalierbarkeit: Läufe mit grösseren Datenmengen (weitere Stationen, Minutenwerte) haben wir nicht durchgeführt. Die Aussagen zur Skalierbarkeit in den folgenden Abschnitten sind Erwartungen aus den Eigenschaften der Werkzeuge, keine Messungen. Die Laufzeit hängt vom Rechner ab; rund 87 % entfallen auf die Tests.
+
 ## Vergleich der Optionen
 
 | Kriterium | Textdateien | DuckDB + Parquet | PostgreSQL | TimescaleDB | MongoDB |

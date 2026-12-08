@@ -1,4 +1,8 @@
-"""Trends und Hypothesentests H1–H3 (Transformation Teil 1, erste Auswertung).
+"""Trends und Hypothesentests H1–H3 (Transformation Teil 1, in LN2 ergänzt).
+
+LN2: Die Trendstatistik kommt jetzt aus analysis/trends.py (gleicher Code wie
+Dashboard und analysis/run_analysis.py). Neu: Konfidenzintervalle,
+Autokorrelation (Hamed-Rao) und die Sensitivität der Mindestabdeckung.
 
 Öffnen:   uv run marimo edit notebooks/02_trends_hypothesen.py
 Als App:  uv run marimo run notebooks/02_trends_hypothesen.py
@@ -21,9 +25,14 @@ def _():
     import pandas as pd
     import pymannkendall as mk
     import statsmodels.formula.api as smf
+    import sys
     from pathlib import Path
 
-    return Path, duckdb, mk, mo, pd, plt, smf
+    # Repo-Root in den Suchpfad, damit das gemeinsame Modul analysis/ gefunden wird
+    sys.path.insert(0, str(Path(mo.notebook_dir()).parent))
+    from analysis import trends
+
+    return Path, duckdb, mk, mo, pd, plt, smf, trends
 
 
 @app.cell
@@ -100,25 +109,17 @@ def _(complete, mo, plt, smf):
 
 
 @app.cell
-def _(complete, mk, mo, pd, smf):
-    # H1 / FF1: Trend pro Station, parametrisch (OLS) und robust (Mann-Kendall, Sen)
-    _rows = []
-    for _site, _g in complete.groupby("site_code"):
-        _g = _g.sort_values("year")
-        _ols = smf.ols("t2m_annual_c ~ year", _g).fit()
-        _mk = mk.original_test(_g.t2m_annual_c)
-        _rows.append({
-            "Station": _site,
-            "Jahre (vollständig)": len(_g),
-            "Zeitraum": f"{_g.year.min()}–{_g.year.max()}",
-            "OLS °C/Jz": round(_ols.params["year"] * 10, 2),
-            "OLS p": round(_ols.pvalues["year"], 4),
-            "Sen °C/Jz": round(_mk.slope * 10, 2),
-            "Mann-Kendall p": round(_mk.p, 4),
-        })
-    h1 = pd.DataFrame(_rows)
+def _(complete, mo, trends):
+    # H1 / FF1: Trend pro Station, parametrisch (OLS mit 95 %-KI) und robust
+    # (Mann-Kendall, Sen; Hamed-Rao korrigiert für Autokorrelation).
+    # Gleicher Code wie Dashboard und analysis/run_analysis.py.
+    _t = trends.trends_by_site(complete)
+    h1 = _t[["site_code", "n", "start", "end", "slope", "ci_low", "ci_high", "p",
+             "sen_slope", "mk_p", "mk_hr_p", "resid_lag1"]].round(3)
+    h1.columns = ["Station", "Jahre", "von", "bis", "OLS °C/Jz", "KI unten", "KI oben", "OLS p",
+                  "Sen °C/Jz", "Mann-Kendall p", "Hamed-Rao p", "Lag-1-Autokorr. Residuen"]
     mo.vstack([
-        mo.md("## H1: Positiver Trend in Utqiaġvik\nTrend der Jahresmittel pro Station."),
+        mo.md("## H1: Positiver Trend in Utqiaġvik\nTrend der Jahresmittel pro Station (Schwelle 80 %)."),
         mo.ui.table(h1, selection=None),
     ])
     return
@@ -185,10 +186,39 @@ def _(mo, pd, plt, seasonal, smf):
         mo.md(
             "## H3: In Utqiaġvik erwärmt sich der Winter stärker als der Sommer\n"
             f"Differenz Winter minus Sommer: **{_m3.params['season_year:winter'] * 10:+.2f} °C pro Jahrzehnt**, "
-            f"p = {_m3.pvalues['season_year:winter']:.4f}."
+            f"p = {_m3.pvalues['season_year:winter']:.4f} (LN1-Modell). Auf gemeinsamen Jahren hängt die "
+            "Signifikanz von der Methode ab (p = 0.036 bis 0.051, `docs/results/h3_winter_minus_summer.csv`); "
+            "H3 wird deshalb nur eingeschränkt gestützt."
         ),
         _fig,
         mo.ui.table(h3, selection=None),
+    ])
+    return
+
+
+@app.cell
+def _(Path, duckdb, mo, trends):
+    # LN2, Feedback Frage 2: Sensitivität der Mindestabdeckung (explorativ).
+    # Datenbasis: dbt-Modell mart_annual_temp_sensitivity (Schwellen 60–95 %).
+    _con = duckdb.connect(str(Path(mo.notebook_dir()).parent / "polar.duckdb"), read_only=True)
+    _s = _con.sql(
+        "select site_code, coverage_threshold, year, t2m_annual_c "
+        "from marts.mart_annual_temp_sensitivity where is_complete"
+    ).df()
+    _rows = []
+    for _thr, _g in _s.groupby("coverage_threshold"):
+        _t = trends.trends_by_site(_g)
+        _t.insert(0, "Schwelle", _thr)
+        _rows.append(_t[["Schwelle", "site_code", "n", "start", "end", "slope", "ci_low", "ci_high", "p", "mk_p"]])
+    import pandas as _pd
+    sens_table = _pd.concat(_rows).round(3)
+    mo.vstack([
+        mo.md(
+            "## Sensitivität: Mindestabdeckung pro Monat (LN2)\n"
+            "Wie viele vollständige Jahre bleiben, und wie ändert sich der Trend? "
+            "Utqiaġvik bleibt stabil, Summit springt, weil einzelne Jahre hinzukommen oder wegfallen."
+        ),
+        mo.ui.table(sens_table, selection=None),
     ])
     return
 
@@ -203,9 +233,11 @@ def _(mo):
       der Südpol auf Eisschilden in grosser Höhe.
     - In Utqiaġvik fehlen viele Jahre (unter 80 % Abdeckung in einzelnen
       Monaten), das verkleinert die Stichprobe.
-    - Lineare Regression nimmt unabhängige Jahre an. Jahre hängen aber
-      zusammen (Autokorrelation), die p-Werte sind daher eher zu optimistisch.
-      Der Mann-Kendall-Test dient als robuste Gegenprobe.
+    - Lineare Regression nimmt unabhängige Jahre an. LN2 hat das geprüft:
+      kein klarer Hinweis auf positive Autokorrelation erster Ordnung (Lag 1
+      um −0.1 für Utqiaġvik und Südpol), Hamed-Rao ändert die Mann-Kendall-
+      p-Werte nicht. Höhere Ordnung und Heteroskedastizität sind nicht
+      ausgeschlossen; bei fehlenden Jahren sind die Diagnosen Näherungen.
     - Mögliche Instrumentenwechsel sind nicht korrigiert (NOAA-README, Warnungen).
     """)
     return

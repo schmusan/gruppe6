@@ -20,7 +20,10 @@ models:
 
 seeds:
   - name: stations
-    description: Stammdaten der drei Stationen (Name, Region, Hemisphäre).
+    description: >
+      Stammdaten der drei Stationen (Name, Region, Hemisphäre, Lage). Koordinaten
+      und Höhe aus dem NOAA-GML-Stationsverzeichnis (metadata_source), geprüft am
+      8.12.2026; Stationswerte, keine historischen Instrumentenkoordinaten.
     columns:
       - name: site_code
         tests: [unique, not_null]

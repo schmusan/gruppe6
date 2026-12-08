@@ -1,4 +1,4 @@
-site_code,station_name,region,hemisphere
-BRW,"Utqiagvik (Barrow), Alaska",Arktis,Nord
-SUM,"Summit, Grönland",Arktis,Nord
-SPO,"Südpol, Antarktis",Antarktis,Süd
+site_code,station_name,region,hemisphere,setting,latitude_deg,longitude_deg,elevation_m,metadata_verified,metadata_verified_on,metadata_source
+BRW,"Utqiagvik (Barrow), Alaska",Arktis,Nord,Küste am Nordpolarmeer,71.3230,-156.6114,11.00,true,2026-12-08,https://gml.noaa.gov/obop/brw/summary.html
+SUM,"Summit, Grönland",Arktis,Nord,Grönländischer Eisschild (Hochlage),72.5962,-38.4220,3209.54,true,2026-12-08,https://gml.noaa.gov/dv/site/site.php?code=SUM
+SPO,"Südpol, Antarktis",Antarktis,Süd,Antarktisches Hochplateau,-89.9800,-24.8000,2810.00,true,2026-12-08,https://gml.noaa.gov/obop/spo/summary.html

@@ -42,4 +42,6 @@ Fazit: Die Arktis erwärmt sich deutlich schneller als der Südpol, belegt für 
 
 ## Limitationen
 
-Drei Punktstationen in unterschiedlicher Lage stehen nicht für ganze Pole, deshalb
+Drei Punktstationen in unterschiedlicher Lage stehen nicht für ganze Pole, deshalb gelten unsere Aussagen nur für diese drei Orte und ihre Messzeiträume. Dazu kommen Lücken in den Daten von Utqiaġvik, die kurze Reihe von Summit, mögliche Autokorrelation der Jahre und nicht korrigierte Instrumentenwechsel.
+
+*Ergänzt in LN2: Der letzte Satz war in der LN1-Fassung abgeschnitten. Die vollständige Diskussion der Limitationen und die finale Auswertung stehen in [resultate_ln2.md](resultate_ln2.md).*

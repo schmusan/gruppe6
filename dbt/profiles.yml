@@ -6,3 +6,10 @@ polar:
       type: duckdb
       path: "../polar.duckdb"
       threads: 4
+      settings:
+        # DuckDB intern mit einem Thread: Summen und Mittelwerte werden immer in
+        # derselben Reihenfolge gebildet. Mit mehreren Threads kann die letzte
+        # Rundungsstelle zwischen zwei Läufen abweichen (Gleitkomma). So sind
+        # alle Ergebnisse bitgleich reproduzierbar; bei 1 Mio. Zeilen kostet
+        # das nur wenige Sekunden.
+        threads: 1

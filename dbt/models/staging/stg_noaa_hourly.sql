@@ -4,9 +4,11 @@
 -- `unique_site_hour` in _staging.yml sichert diesen Grain ab.
 --
 -- Bereinigung:
---   1. Fehlcodes -> NULL. Jedes Feld hat laut NOAA-README einen eigenen Code.
---      Abweichung zur Doku: Die Windgeschwindigkeit verwendet in den Daten auch
---      -99.9 statt -999.9, deshalb prüfen wir dort auf "< 0".
+--   1. Fehlcodes -> NULL. Jedes Feld hat laut NOAA-README (Abschnitt 5.3)
+--      einen eigenen Code. Abweichung zur Doku: Für die Windgeschwindigkeit
+--      nennt das README -999.9 (Feld 7). In den Rohdaten kommen -99.9 (BRW 9'611,
+--      SPO 13'984, SUM 2'968 Stunden) und -999.9 (BRW 920, SUM 3'109) vor,
+--      sonst keine negativen Werte. Die Prüfung "< 0" erfasst beide Codes.
 --   2. Plausibilität: physikalisch unmögliche Werte -> NULL (Grenzen unten).
 --   3. Duplikate: Falls eine Stunde mehrfach vorkommt, bleibt die erste Zeile.
 
@@ -42,8 +44,13 @@ plausible as (
 
     select
         * replace (
-            -- Kältester je gemessener Wert auf der Erde liegt bei rund -89 °C,
-            -- an keiner der drei Stationen sind über +30 °C realistisch.
+            -- Grobe physikalische Grenzen, bewusst weit gefasst: Sie sollen nur
+            -- unmögliche Werte abfangen. In den eingefrorenen Daten liegen alle
+            -- gültigen 2-m-Werte zwischen -82.5 °C (SPO) und +25.0 °C (SUM),
+            -- es wird also nichts entfernt. Der Einzelwert +25.0 °C in Summit
+            -- (5.6.2014, 19 UTC) ist dort unplausibel, liegt aber innerhalb der
+            -- Grenzen; Wirkung auf das Jahresmittel 2014 rund +0.005 °C
+            -- (siehe docs/resultate_ln2.md, Limitationen).
             case when temp_2m_c  between -90 and 30 then temp_2m_c  end as temp_2m_c,
             case when temp_10m_c between -90 and 30 then temp_10m_c end as temp_10m_c,
             case when temp_top_c between -90 and 30 then temp_top_c end as temp_top_c,

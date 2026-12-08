@@ -1,0 +1,4 @@
+pair,n_common,start,end,diff,ci_low,ci_high,p,diffseries_ci_low,diffseries_ci_high,diffseries_p,diffseries_hac_ci_low,diffseries_hac_ci_high,diffseries_hac_p,diffseries_resid_lag1
+BRW−SPO,32,1978,2025,0.6739,0.2856,1.0623,0.0009666,0.3448,1.0031,0.000231,0.3514,0.9965,4.217e-05,-0.1342
+SUM−SPO,13,2009,2024,0.693,-1.1769,2.5629,0.4503,-1.1645,2.5504,0.429,,,,-0.5851
+BRW−SUM,10,2009,2024,-0.2687,-2.6152,2.0777,0.8113,-2.6128,2.0753,0.7982,,,,-0.2963

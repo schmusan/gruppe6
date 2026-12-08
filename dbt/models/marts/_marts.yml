@@ -27,3 +27,42 @@ models:
           - accepted_values:
               arguments:
                 values: ['Winter', 'Frühling', 'Sommer', 'Herbst']
+
+  # --- LN2: Serving und Sensitivitätsanalyse ---------------------------------
+
+  - name: mart_monthly_coverage
+    description: >
+      Lückenloser Monatskalender pro Station (erster bis letzter Monat mit Daten)
+      mit Datenabdeckung. Monate ohne Zeilen erscheinen mit coverage 0 und
+      leerem Monatsmittel (NULL), damit Lücken im Dashboard sichtbar sind.
+    columns:
+      - name: n_expected_hours
+        description: Tage des Monats × 24 (Schaltjahre berücksichtigt).
+        tests: [not_null]
+      - name: coverage
+        tests: [not_null]
+      - name: coverage_status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['gültig', 'unter Schwelle', 'keine gültigen Daten']
+      - name: station_name
+        tests: [not_null]
+
+  - name: mart_annual_temp_sensitivity
+    description: >
+      Jahresmittel pro Station und Schwelle der Mindestabdeckung (var
+      coverage_thresholds). Bei 0.8 identisch mit mart_annual_temp.
+    columns:
+      - name: coverage_threshold
+        tests: [not_null]
+      - name: n_valid_months
+        tests: [not_null]
+
+  - name: mart_station_overview
+    description: Eine Zeile pro Station mit Lage, Messdauer, Lücken und vollständigen Jahren.
+    columns:
+      - name: site_code
+        tests: [unique, not_null]
+      - name: n_complete_years
+        tests: [not_null]

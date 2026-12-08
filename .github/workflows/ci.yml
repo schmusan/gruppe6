@@ -1,0 +1,27 @@
+# CI (DataOps): Bei jedem Push und Pull Request die Pipeline auf dem
+# eingefrorenen Datenstand ausführen. Kein Download von NOAA, keine Secrets.
+name: pipeline
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.32"
+      - name: Abhängigkeiten installieren
+        run: uv sync --frozen
+      - name: Pipeline ohne Download (dbt build, pytest, Auswertung)
+        run: ./run_pipeline.sh --skip-ingest
+      - name: Ergebnisse unverändert? (Reproduzierbarkeit)
+        run: git diff --exit-code -- docs/results/
+      - name: Docker-Image bauen
+        run: docker build -t polar-dashboard .

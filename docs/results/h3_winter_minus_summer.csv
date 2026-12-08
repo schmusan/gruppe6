@@ -1,0 +1,7 @@
+site_code,method,n_seasons,diff,ci_low,ci_high,p,pair,n_common,start,end,diffseries_ci_low,diffseries_ci_high,diffseries_p,diffseries_hac_ci_low,diffseries_hac_ci_high,diffseries_hac_p,diffseries_resid_lag1
+BRW,LN1: alle Saisons,82,0.4882,0.0137,0.9627,0.04391,,,,,,,,,,,
+SUM,LN1: alle Saisons,33,-2.2261,-4.8724,0.4202,0.096,,,,,,,,,,,
+SPO,LN1: alle Saisons,96,0.4374,-0.0754,0.9502,0.09364,,,,,,,,,,,
+BRW,LN2: gemeinsame Jahre,70,0.4345,0.0011,0.8679,0.04942,Winter−Sommer,35.0,1978.0,2026.0,-0.0012,0.8702,0.05059,0.028,0.841,0.03615,0.1041
+SUM,LN2: gemeinsame Jahre,30,-2.9207,-5.6891,-0.1523,0.03944,Winter−Sommer,15.0,2009.0,2025.0,-5.6153,-0.2261,0.03578,,,,-0.2744
+SPO,LN2: gemeinsame Jahre,92,0.5048,-0.0212,1.0307,0.05974,Winter−Sommer,46.0,1978.0,2026.0,0.0088,1.0007,0.04624,0.0924,0.9171,0.01643,0.0599

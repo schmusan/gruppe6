@@ -1,0 +1,17 @@
+# Streamlit-Konfiguration (Dashboard LN2)
+[browser]
+# Keine Nutzungsstatistik an Streamlit senden (Datenschutz, läuft auch offline)
+gatherUsageStats = false
+
+[client]
+# Schlanke Werkzeugleiste für Präsentation und Projektion
+toolbarMode = "minimal"
+
+[theme]
+# Dunkles Polar-Design, gleiche Farben wie die LN2-Präsentation
+base = "dark"
+primaryColor = "#4FD1FF"
+backgroundColor = "#050E17"
+secondaryBackgroundColor = "#0C1F30"
+textColor = "#E6EEF5"
+font = "sans serif"

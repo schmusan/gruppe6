@@ -1,0 +1,22 @@
+# Nur was das Dashboard braucht, kommt ins Image (kleiner, keine Geheimnisse)
+.git
+.venv
+.venv.nosync
+**/__pycache__
+**/*.pyc
+.DS_Store
+polar.duckdb
+polar.duckdb.wal
+data/raw
+dbt/target
+dbt/logs
+dbt/dbt_packages
+docs
+notebooks
+praesentation
+tests
+ingest
+logs
+*.md
+!README.md
+CLAUDE.md
